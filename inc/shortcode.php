@@ -10,6 +10,9 @@
  *   count  — number of articles (default 6)
  *   source — filter by source name, e.g. "Medium" (default: all)
  *   layout — "grid" or "single" (default: grid)
+ *   lang   — filter by feed language, e.g. "cs" / "en" / "de" (default: all).
+ *            Feeds without a language match every lang (backward compatible);
+ *            manual CPT entries have no language and also match every lang.
  */
 
 if ( ! defined( 'ABSPATH' ) ) exit;
@@ -83,6 +86,8 @@ function wah_get_rss_articles() {
 				'date'    => $item->get_date( 'Y-m-d' ) ?: '',
 				'thumb'   => $thumb,
 				'source'  => $feed['name'] ?? '',
+				'lang'    => $feed['lang'] ?? '',
+				'link'    => $feed['link'] ?? '',  // source homepage (per-feed Website field)
 				'type'    => 'rss',
 			);
 		}
@@ -92,6 +97,41 @@ function wah_get_rss_articles() {
 	set_transient( $cache_key, $articles, 6 * HOUR_IN_SECONDS );
 
 	return $articles;
+}
+
+/**
+ * RSS articles for one language, newest first.
+ *
+ * Filters the cached feed items by their feed's language tag (set per feed
+ * on the RSS Feeds settings page). Feeds WITHOUT a language tag match every
+ * language — existing single-language installs keep working unchanged.
+ *
+ * Public API for themes, e.g.:
+ *   wah_get_rss_articles_for_lang( pll_current_language(), 2 )
+ *
+ * @param string $lang  Language slug ("cs", "en", "de", ...). Empty = all.
+ * @param int    $count Max items to return. 0 = no limit.
+ * @return array Normalized article arrays (same shape as wah_get_rss_articles).
+ */
+function wah_get_rss_articles_for_lang( $lang, $count = 0 ) {
+	$articles = wah_get_rss_articles();
+	$lang     = sanitize_key( $lang );
+
+	if ( $lang ) {
+		$articles = array_filter( $articles, function ( $a ) use ( $lang ) {
+			return empty( $a['lang'] ) || $a['lang'] === $lang;
+		} );
+	}
+
+	usort( $articles, function ( $a, $b ) {
+		return strcmp( $b['date'], $a['date'] );
+	} );
+
+	if ( $count > 0 ) {
+		$articles = array_slice( $articles, 0, $count );
+	}
+
+	return array_values( $articles );
 }
 
 /**
@@ -228,10 +268,12 @@ function wah_render_shortcode( $atts ) {
 		'source' => '',
 		'layout' => 'grid',
 		'images' => 'grid',  // 'grid' (default: grid only), 'all', 'none'
+		'lang'   => '',      // feed language filter, e.g. "cs" / "en" / "de"
 	), $atts, 'article_hub' );
 
 	$count         = absint( $atts['count'] );
 	$source_filter = $atts['source'];
+	$lang_filter   = sanitize_key( $atts['lang'] );
 
 	// Gather articles from both sources
 	$rss_articles    = wah_get_rss_articles();
@@ -241,6 +283,14 @@ function wah_render_shortcode( $atts ) {
 	if ( $source_filter ) {
 		$rss_articles = array_filter( $rss_articles, function ( $a ) use ( $source_filter ) {
 			return stripos( $a['source'], $source_filter ) !== false;
+		} );
+	}
+
+	// Filter RSS by feed language if specified. Feeds without a language tag
+	// match every lang; manual entries carry no language and are kept as-is.
+	if ( $lang_filter ) {
+		$rss_articles = array_filter( $rss_articles, function ( $a ) use ( $lang_filter ) {
+			return empty( $a['lang'] ) || $a['lang'] === $lang_filter;
 		} );
 	}
 

@@ -200,6 +200,8 @@ function wah_sanitize_feeds( $input ) {
 		$clean[] = array(
 			'url'    => esc_url_raw( $feed['url'] ),
 			'name'   => sanitize_text_field( $feed['name'] ?? '' ),
+			'lang'   => sanitize_key( $feed['lang'] ?? '' ),
+			'link'   => esc_url_raw( $feed['link'] ?? '' ),
 			'active' => ! empty( $feed['active'] ),
 		);
 	}
@@ -227,6 +229,8 @@ function wah_render_feeds_page() {
 						<th><?php _e( 'Active', 'wp-article-hub' ); ?></th>
 						<th><?php _e( 'Source Name', 'wp-article-hub' ); ?></th>
 						<th><?php _e( 'Feed URL', 'wp-article-hub' ); ?></th>
+						<th><?php _e( 'Language', 'wp-article-hub' ); ?></th>
+						<th><?php _e( 'Website', 'wp-article-hub' ); ?></th>
 						<th></th>
 					</tr>
 				</thead>
@@ -243,6 +247,8 @@ function wah_render_feeds_page() {
 						<td><input type="checkbox" name="wah_feeds[<?php echo $i; ?>][active]" value="1" <?php checked( $feed['active'] ?? false ); ?>></td>
 						<td><input type="text" name="wah_feeds[<?php echo $i; ?>][name]" value="<?php echo esc_attr( $feed['name'] ); ?>" class="regular-text"></td>
 						<td><input type="url" name="wah_feeds[<?php echo $i; ?>][url]" value="<?php echo esc_url( $feed['url'] ); ?>" class="large-text" placeholder="https://medium.com/feed/@username"></td>
+						<td><input type="text" name="wah_feeds[<?php echo $i; ?>][lang]" value="<?php echo esc_attr( $feed['lang'] ?? '' ); ?>" style="width: 60px;" placeholder="cs" maxlength="5"></td>
+						<td><input type="url" name="wah_feeds[<?php echo $i; ?>][link]" value="<?php echo esc_url( $feed['link'] ?? '' ); ?>" class="regular-text" placeholder="https://example.com/"></td>
 						<td><button type="button" class="button wah-remove-feed">&times;</button></td>
 					</tr>
 				<?php endforeach; ?>
@@ -270,6 +276,8 @@ function wah_render_feeds_page() {
 			tr.innerHTML = '<td><input type="checkbox" name="wah_feeds[' + idx + '][active]" value="1" checked></td>' +
 				'<td><input type="text" name="wah_feeds[' + idx + '][name]" value="" class="regular-text" placeholder="Source name"></td>' +
 				'<td><input type="url" name="wah_feeds[' + idx + '][url]" value="" class="large-text" placeholder="https://..."></td>' +
+				'<td><input type="text" name="wah_feeds[' + idx + '][lang]" value="" style="width: 60px;" placeholder="cs" maxlength="5"></td>' +
+				'<td><input type="url" name="wah_feeds[' + idx + '][link]" value="" class="regular-text" placeholder="https://example.com/"></td>' +
 				'<td><button type="button" class="button wah-remove-feed">&times;</button></td>';
 			tbody.appendChild(tr);
 		});
@@ -321,6 +329,7 @@ function wah_render_settings_page() {
 			<code>[article_hub source="Medium"]</code>
 			<code>[article_hub layout="single"]</code>
 			<code>[article_hub images="all"]</code>
+			<code>[article_hub lang="cs"]</code>
 		</div>
 
 		<form method="post" action="options.php">

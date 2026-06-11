@@ -3,7 +3,7 @@
  * Plugin Name: WP Article Hub
  * Plugin URI:  https://github.com/rostislavpeska/wp_article_hub
  * Description: Multi-source article aggregator. RSS feeds are cached live (no DB import). Manual entries (YouTube, Seznam, etc.) stored as CPT. Displays via shortcode [article_hub].
- * Version:     2.0.0
+ * Version:     2.1.0
  * Author:      Rostislav Peška
  * Author URI:  https://rostislavpeska.com
  * License:     MIT
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'WAH_VERSION', '2.0.0' );
+define( 'WAH_VERSION', '2.1.0' );
 define( 'WAH_PATH', plugin_dir_path( __FILE__ ) );
 define( 'WAH_URL', plugin_dir_url( __FILE__ ) );
 
