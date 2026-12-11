@@ -1,0 +1,13 @@
+{
+  "name": "wp_article_hub",
+  "packs": [
+    "core",
+    "wordpress-web"
+  ],
+  "roles": [
+    "partner",
+    "coordinator",
+    "worker",
+    "doc-steward"
+  ]
+}

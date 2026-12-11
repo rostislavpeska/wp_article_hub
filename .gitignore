@@ -4,3 +4,17 @@ Thumbs.db
 node_modules/
 .idea/
 .vscode/
+
+# blue-home generated host adapters (never commit; rebuild via `python ../blue-home/tools/sync.py .`)
+.local/
+.claude/worktrees/
+.claude/rules/
+.claude/agents/
+.claude/skills/*
+.codex/
+.agents/skills/
+.agents/skills-agy/
+.agents/skills.json
+.agents/rules/
+.agents/plugins/blue-home/
+CLAUDE.md
